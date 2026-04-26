@@ -1,0 +1,41 @@
+{% extends 'core/base.html' %}
+{% block title %}الفروع{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">الفروع</h1>
+    <p class="page-sub">إدارة الفروع من داخل اللوحة</p>
+  </div>
+  <a href="/branches/add/" class="btn btn-wide">➕ إضافة فرع</a>
+</div>
+
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>الاسم</th>
+        <th>الرمز</th>
+        <th>المدينة</th>
+        <th>الحالة</th>
+        <th>إجراءات</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in branches %}
+      <tr>
+        <td>{{ item.name }}</td>
+        <td>{{ item.code }}</td>
+        <td>{{ item.city }}</td>
+        <td>{{ item.status }}</td>
+        <td>
+          <a href="/branches/{{ item.id }}/edit/">تعديل</a> |
+          <a href="/branches/{{ item.id }}/delete/">حذف</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">لا توجد فروع</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

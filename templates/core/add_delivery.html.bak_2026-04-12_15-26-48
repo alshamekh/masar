@@ -1,0 +1,54 @@
+{% extends 'core/base.html' %}
+{% block title %}التسليم{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{% if edit_mode %}تعديل تسليم{% else %}إضافة تسليم{% endif %}</h1>
+    <p class="page-sub">إدارة التسليم من داخل اللوحة</p>
+  </div>
+</div>
+<div class="card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="actions">
+      <button type="submit" class="btn btn-wide">حفظ</button>
+      <a href="/delivery/" class="btn btn-wide btn-pink">رجوع</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+
+<script id="delivery-status-toggle">
+document.addEventListener('DOMContentLoaded', function () {
+  var status = document.querySelector('[name="status"]');
+  var box = document.getElementById('reason-box');
+  function syncReason(){
+    if(!status || !box) return;
+    box.style.display = (status.value === 'rejected') ? 'block' : 'none';
+  }
+  if(status){ status.addEventListener('change', syncReason); syncReason(); }
+
+  var form = document.querySelector('form');
+  if(form){
+    form.addEventListener('submit', function(e){
+      var deliveredTo = document.querySelector('[name="delivered_to"]');
+      if(deliveredTo && !deliveredTo.value.trim()){
+        e.preventDefault();
+        alert('اسم المستلم مطلوب');
+        deliveredTo.focus();
+        return;
+      }
+      if(status && status.value === 'rejected'){
+        var reason = document.querySelector('[name="exception_reason"]');
+        if(reason && !reason.value.trim()){
+          e.preventDefault();
+          alert('سبب الرفض مطلوب');
+          reason.focus();
+        }
+      }
+    });
+  }
+});
+</script>

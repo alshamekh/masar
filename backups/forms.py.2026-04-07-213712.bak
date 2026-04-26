@@ -1,0 +1,90 @@
+from django import forms
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import UserCreationForm, UserChangeForm
+from cars.models import Car
+from branches.models import Branch
+
+User = get_user_model()
+
+try:
+    from sales.models import Invoice
+except Exception:
+    Invoice = None
+
+try:
+    from delivery.models import Delivery
+except Exception:
+    Delivery = None
+
+class CustomUserCreateForm(UserCreationForm):
+    email = forms.EmailField(required=False)
+
+    class Meta:
+        model = User
+        fields = ('username', 'email', 'password1', 'password2', 'is_staff', 'is_active')
+
+class CustomUserUpdateForm(UserChangeForm):
+    password = None
+    class Meta:
+        model = User
+        fields = ('username', 'email', 'is_staff', 'is_active')
+
+class CarCreateForm(forms.ModelForm):
+    class Meta:
+        model = Car
+        fields = '__all__'
+
+class BranchCreateForm(forms.ModelForm):
+    class Meta:
+        model = Branch
+        fields = '__all__'
+
+if Invoice:
+    class InvoiceCreateForm(forms.ModelForm):
+        class Meta:
+            model = Invoice
+            fields = '__all__'
+            widgets = {
+                'invoice_date': forms.DateInput(attrs={'type': 'date'}),
+            }
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+
+            arabic_labels = {
+                'invoice_number': 'رقم الفاتورة',
+                'invoice_date': 'تاريخ الفاتورة',
+                'buyer_name': 'اسم المشتري',
+                'car': 'السيارة',
+                'total_price': 'الإجمالي',
+                'tax': 'الضريبة',
+                'vat': 'الضريبة',
+                'status': 'الحالة',
+                'notes': 'ملاحظات',
+                'branch': 'الفرع',
+            }
+
+            for name, field in self.fields.items():
+                if name in arabic_labels:
+                    field.label = arabic_labels[name]
+                css = field.widget.attrs.get('class', '')
+                field.widget.attrs['class'] = (css + ' form-control').strip()
+
+            # رقم الفاتورة يولد تلقائيًا
+            if 'invoice_number' in self.fields:
+                self.fields['invoice_number'].required = False
+                self.fields['invoice_number'].widget = forms.HiddenInput()
+
+            if 'invoice_date' in self.fields:
+                self.fields['invoice_date'].required = False
+
+else:
+    InvoiceCreateForm = None
+
+if Delivery:
+    class DeliveryCreateForm(forms.ModelForm):
+        class Meta:
+            model = Delivery
+            fields = '__all__'
+else:
+    DeliveryCreateForm = None

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تسجيل الدخول | VELO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Tajawal, sans-serif;
+  background: radial-gradient(circle at top,#1a245f,#0b0f2a);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:100vh;
+  color:#fff;
+}
+
+.login-box{
+  width:380px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:20px;
+  padding:30px;
+  backdrop-filter: blur(12px);
+  box-shadow:0 10px 40px rgba(0,0,0,.4);
+}
+
+.logo{
+  text-align:center;
+  font-size:26px;
+  font-weight:bold;
+  margin-bottom:20px;
+  background:linear-gradient(45deg,#00e0ff,#ff00cc);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-bottom:12px;
+  border-radius:10px;
+  border:none;
+  background:#11183c;
+  color:#fff;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(45deg,#ff00cc,#6a5cff);
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover{
+  opacity:.9;
+}
+
+.error{
+  background:#ff0033;
+  padding:10px;
+  border-radius:10px;
+  margin-bottom:10px;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+  <div class="logo">VELO 🚀</div>
+
+  {% if form.errors %}
+    <div class="error">بيانات الدخول غير صحيحة</div>
+  {% endif %}
+
+  <form enctype="multipart/form-data" method="post">
+    {% csrf_token %}
+    <input type="text" name="username" placeholder="اسم المستخدم">
+    <input type="password" name="password" placeholder="كلمة المرور">
+    <button type="submit">دخول</button>
+  </form>
+</div>
+
+</body>
+</html>

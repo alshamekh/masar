@@ -1,0 +1,397 @@
+from datetime import datetime
+from weasyprint import HTML
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import get_user_model, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.http import JsonResponse, HttpResponse
+from .zatca import generate_zatca_qr
+from .pdf import generate_invoice_pdf, invoice_data
+from .utils import generate_qr
+from django.db.models import Q
+
+from cars.models import Car
+from branches.models import Branch
+from .forms import (
+    CustomUserCreateForm, CustomUserUpdateForm,
+    CarCreateForm, BranchCreateForm,
+    InvoiceCreateForm, DeliveryCreateForm
+)
+
+try:
+    from sales.models import Invoice
+except Exception:
+    Invoice = None
+
+try:
+    from delivery.models import Delivery
+except Exception:
+    Delivery = None
+
+User = get_user_model()
+
+@login_required
+def dashboard(request):
+    context = {
+        "cars_count": Car.objects.count(),
+        "branches_count": Branch.objects.count(),
+        "invoices_count": Invoice.objects.count() if Invoice else 0,
+        "delivery_count": Delivery.objects.count() if Delivery else 0,
+        "latest_cars": Car.objects.order_by('-id')[:10],
+        "latest_invoices": Invoice.objects.order_by('-id')[:5] if Invoice else [],
+        "user": request.user,
+    }
+    return render(request, 'core/dashboard.html', context)
+
+@login_required
+def users_page(request):
+    return render(request, 'core/users.html', {'users': User.objects.order_by('-id')})
+
+@login_required
+def add_user_page(request):
+    if request.method == 'POST':
+        form = CustomUserCreateForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'تم إنشاء المستخدم بنجاح')
+            return redirect('/users/')
+    else:
+        form = CustomUserCreateForm()
+    return render(request, 'core/add_user.html', {'form': form})
+
+@login_required
+def edit_user_page(request, pk):
+    obj = get_object_or_404(User, pk=pk)
+    if request.method == 'POST':
+        form = CustomUserUpdateForm(request.POST, instance=obj)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'تم تحديث المستخدم بنجاح')
+            return redirect('/users/')
+    else:
+        form = CustomUserUpdateForm(instance=obj)
+    return render(request, 'core/add_user.html', {'form': form, 'edit_mode': True})
+
+@login_required
+def edit_user_page(request, pk):
+    obj = get_object_or_404(User, pk=pk)
+    if request.method == 'POST':
+        obj.delete()
+        messages.success(request, 'تم حذف المستخدم')
+        return redirect('/users/')
+    return render(request, 'core/delete_confirm.html', {'title': 'حذف المستخدم', 'name': obj.username})
+
+@login_required
+def cars_page(request):
+    qs = Car.objects.order_by('-id')
+
+    q = request.GET.get('q', '').strip()
+    status = request.GET.get('status', '').strip()
+
+    if q:
+        qs = qs.filter(
+            Q(brand__icontains=q) |
+            Q(model__icontains=q) |
+            Q(vin__icontains=q) |
+            Q(plate_number__icontains=q) |
+            Q(color__icontains=q)
+        )
+
+    if status:
+        qs = qs.filter(status=status)
+
+    return render(request, 'core/cars.html', {
+        'cars': qs,
+        'q': q,
+        'status_filter': status,
+    })
+
+@login_required
+def add_car_page(request):
+    if request.method == 'POST':
+        form = CarCreateForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'تمت إضافة السيارة بنجاح')
+            return redirect('/cars/')
+    else:
+        form = CarCreateForm()
+    return render(request, 'core/add_car.html', {'form': form})
+
+@login_required
+def edit_car_page(request, pk):
+    obj = get_object_or_404(Car, pk=pk)
+    if request.method == 'POST':
+        form = CarCreateForm(request.POST, request.FILES, instance=obj)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'تم تحديث السيارة بنجاح')
+            return redirect('/cars/')
+    else:
+        form = CarCreateForm(instance=obj)
+    return render(request, 'core/add_car.html', {'form': form, 'edit_mode': True})
+
+@login_required
+def edit_car_page(request, pk):
+    obj = get_object_or_404(Car, pk=pk)
+    if request.method == 'POST':
+        obj.delete()
+        messages.success(request, 'تم حذف السيارة')
+        return redirect('/cars/')
+    return render(request, 'core/delete_confirm.html', {'title': 'حذف السيارة', 'name': f'{obj.brand} {obj.model}'})
+
+@login_required
+def branches_page(request):
+    return render(request, 'core/branches.html', {'branches': Branch.objects.order_by('-id')})
+
+@login_required
+def add_branch_page(request):
+    if request.method == 'POST':
+        form = BranchCreateForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'تمت إضافة الفرع بنجاح')
+            return redirect('/branches/')
+    else:
+        form = BranchCreateForm()
+    return render(request, 'core/add_branch.html', {'form': form})
+
+@login_required
+    obj = get_object_or_404(Branch, pk=pk)
+    if request.method == 'POST':
+        form = BranchCreateForm(request.POST, instance=obj)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'تم تحديث الفرع بنجاح')
+            return redirect('/branches/')
+    else:
+        form = BranchCreateForm(instance=obj)
+    return render(request, 'core/add_branch.html', {'form': form, 'edit_mode': True})
+
+@login_required
+    obj = get_object_or_404(Branch, pk=pk)
+    if request.method == 'POST':
+        obj.delete()
+        messages.success(request, 'تم حذف الفرع')
+        return redirect('/branches/')
+    return render(request, 'core/delete_confirm.html', {'title': 'حذف الفرع', 'name': obj.name})
+
+
+
+@login_required
+def invoices_page(request):
+    items = Invoice.objects.order_by('-id') if Invoice else []
+    return render(request, 'core/invoices.html', {'invoices': items})
+
+@login_required
+def add_invoice_page(request):
+    if not InvoiceCreateForm:
+        messages.error(request, 'قسم الفواتير غير جاهز')
+        return redirect('/dashboard/')
+    if request.method == 'POST':
+        form = InvoiceCreateForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'تمت إضافة الفاتورة بنجاح')
+            return redirect('/invoices/')
+    else:
+        form = InvoiceCreateForm()
+    return render(request, 'core/add_invoice.html', {'form': form})
+
+@login_required
+    if not Invoice:
+        messages.error(request, 'قسم الفواتير غير جاهز')
+        return redirect('/dashboard/')
+    obj = get_object_or_404(Invoice, pk=pk)
+    if request.method == 'POST':
+        form = InvoiceCreateForm(request.POST, request.FILES, instance=obj)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'تم تحديث الفاتورة بنجاح')
+            return redirect('/invoices/')
+    else:
+        form = InvoiceCreateForm(instance=obj)
+    return render(request, 'core/add_invoice.html', {'form': form, 'edit_mode': True})
+
+@login_required
+    if not Invoice:
+        messages.error(request, 'قسم الفواتير غير جاهز')
+        return redirect('/dashboard/')
+    obj = get_object_or_404(Invoice, pk=pk)
+    if request.method == 'POST':
+        obj.delete()
+        messages.success(request, 'تم حذف الفاتورة')
+        return redirect('/invoices/')
+    return render(request, 'core/delete_confirm.html', {
+        'title': 'حذف الفاتورة',
+        'name': getattr(obj, 'invoice_number', obj.pk)
+    })
+
+@login_required
+    import base64
+    from io import BytesIO
+    import qrcode
+
+    invoice = get_object_or_404(Invoice, pk=pk)
+    data = invoice_data(invoice)
+
+    qr = qrcode.make("invoice")
+    buf = BytesIO()
+    qr.save(buf, format='PNG')
+    qr_img = base64.b64encode(buf.getvalue()).decode()
+
+    rows = []
+    arabic_labels = {
+        'invoice_number': 'رقم الفاتورة',
+        'invoice_date': 'تاريخ الفاتورة',
+        'created_at': 'تاريخ الإنشاء',
+        'updated_at': 'آخر تحديث',
+        'buyer_name': 'اسم المشتري',
+        'customer_name': 'اسم العميل',
+        'client_name': 'اسم العميل',
+        'phone': 'رقم الجوال',
+        'mobile': 'رقم الجوال',
+        'car': 'السيارة',
+        'vehicle': 'السيارة',
+        'branch': 'الفرع',
+        'status': 'الحالة',
+        'payment_type': 'طريقة الدفع',
+        'sale_type': 'نوع البيع',
+        'total_price': 'الإجمالي',
+        'final_total': 'الإجمالي النهائي',
+        'grand_total': 'الإجمالي النهائي',
+        'amount': 'المبلغ',
+        'total': 'الإجمالي',
+        'tax': 'الضريبة',
+        'vat': 'ضريبة القيمة المضافة',
+        'tax_amount': 'قيمة الضريبة',
+        'vat_amount': 'قيمة الضريبة',
+        'notes': 'ملاحظات',
+        'description': 'الوصف',
+        'code': 'الرمز',
+        'number': 'الرقم',
+    }
+
+    for field in invoice._meta.fields:
+        name = field.name
+        if name == 'id':
+            continue
+
+        label = arabic_labels.get(name, getattr(field, 'verbose_name', name))
+
+        try:
+            value = getattr(invoice, name)
+        except Exception:
+            value = ''
+
+        if hasattr(field, 'choices') and field.choices:
+            display_method = getattr(invoice, f'get_{name}_display', None)
+            if callable(display_method):
+                try:
+                    value = display_method()
+                except Exception:
+                    pass
+
+        if value is None or value == '':
+            value = '-'
+
+        rows.append({
+            'name': name,
+            'label': str(label),
+            'value': str(value),
+        })
+
+    return render(request, 'core/invoice_detail.html', {
+        'invoice': invoice,
+        'invoice_data': data,
+        'qr_img': qr_img,
+        'rows': rows,
+    })
+
+@login_required
+    from django.template.loader import render_to_string
+    from django.http import HttpResponse
+    from weasyprint import HTML
+    import base64
+    from io import BytesIO
+    import qrcode
+
+    invoice = get_object_or_404(Invoice, pk=pk)
+    data = invoice_data(invoice)
+
+    qr = qrcode.make("invoice")
+    buf = BytesIO()
+    qr.save(buf, format='PNG')
+    qr_img = base64.b64encode(buf.getvalue()).decode()
+
+    html = render_to_string('core/invoice_pdf.html', {
+        'invoice_data': data,
+        'qr_img': qr_img
+    })
+
+    pdf = HTML(string=html).write_pdf()
+    response = HttpResponse(pdf, content_type='application/pdf')
+    response['Content-Disposition'] = f'inline; filename="invoice-{data["number"]}.pdf"'
+    return response
+
+@login_required
+def logout_view(request):
+    logout(request)
+    return redirect('/admin/login/')
+
+
+
+
+
+@login_required
+
+
+    from django.template.loader import render_to_string
+    from django.http import HttpResponse
+    import base64
+    from io import BytesIO
+    import qrcode
+
+    invoice = get_object_or_404(Invoice, pk=pk)
+    data = invoice_data(invoice)
+
+    qr = qrcode.make("invoice")
+    buf = BytesIO()
+    qr.save(buf, format='PNG')
+    qr_img = base64.b64encode(buf.getvalue()).decode()
+
+    html = render_to_string('core/invoice_pdf.html', {
+        'invoice_data': data,
+        'qr_img': qr_img
+    })
+
+    pdf = HTML(string=html).write_pdf()
+
+    return HttpResponse(pdf, content_type='application/pdf')
+
+    invoice = Invoice.objects.get(pk=pk)
+    data = invoice_data(invoice)
+
+    qr = generate_zatca_qr(
+        seller="VELO",
+        vat="300000000000003",
+        timestamp=data['created'],
+        total=data['total'],
+        vat_total=data['tax']
+    )
+
+    pdf = generate_invoice_pdf(invoice, qr)
+    response = HttpResponse(pdf, content_type='application/pdf')
+    response['Content-Disposition'] = f'inline; filename="invoice-{data["number"]}.pdf"'
+    return response
+
+
+def generate_invoice_number(branch):
+    year = datetime.now().year % 100
+    prefix = f"N{year}"
+    last = Invoice.objects.filter(branch=branch).order_by('-id').first()
+    if last:
+        num = int(last.id) + 1
+    else:
+        num = 1
+    return f"{prefix}-{num}"

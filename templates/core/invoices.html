@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+{% block title %}الفواتير{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">الفواتير</h1>
+    <p class="page-sub">إدارة الفواتير من داخل اللوحة</p>
+  </div>
+  <a href="/invoices/add/" class="btn btn-wide">➕ إضافة فاتورة</a>
+</div>
+
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>رقم الفاتورة</th>
+        <th>السيارة</th>
+        <th>المشتري</th>
+        <th>الإجمالي</th>
+        <th>التاريخ</th>
+        <th>إجراءات</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for inv in invoices %}
+      <tr>
+        <td>{{ inv.invoice_number|default:inv.id }}</td>
+        <td>{{ inv.car|default:"-" }}</td>
+        <td>{{ inv.buyer_name|default:"-" }}</td>
+        <td>{{ inv.total_price|default:"-" }}</td>
+        <td>{{ inv.invoice_date|default:inv.created_at|default:"-" }}</td>
+        <td>
+          <a href="/invoices/{{ inv.id }}/">عرض</a> |
+          <a href="/invoices/{{ inv.id }}/pdf/" target="_blank">طباعة</a> |
+          <a href="/invoices/{{ inv.id }}/edit/">تعديل</a> |
+          <a href="/invoices/{{ inv.id }}/delete/">حذف</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">لا توجد فواتير</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

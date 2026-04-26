@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-wrap" style="max-width:1100px;margin:20px auto;padding:20px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <div>
+      <h1 style="margin:0;font-size:34px;font-weight:800">التسليم</h1>
+      <div style="opacity:.8;margin-top:6px">إدارة التسليم من داخل اللوحة</div>
+    </div>
+    <a href="{% url 'delivery_add' %}" style="background:#60d6ff;color:#fff;padding:12px 18px;border-radius:14px;text-decoration:none;font-weight:700">إضافة تسليم +</a>
+  </div>
+
+  <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px">
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr>
+          <th style="text-align:right;padding:12px">السيارة</th>
+          <th style="text-align:right;padding:12px">المستلم</th>
+          <th style="text-align:right;padding:12px">الحالة</th>
+          <th style="text-align:right;padding:12px">التاريخ</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in deliveries %}
+        <tr>
+          <td style="padding:12px;border-top:1px solid rgba(255,255,255,.08)">
+            {% if item.car %}{{ item.car.brand }} {{ item.car.model }} - {{ item.car.vin }}{% else %}-{% endif %}
+          </td>
+          <td style="padding:12px;border-top:1px solid rgba(255,255,255,.08)">{{ item.delivered_to|default:"-" }}</td>
+          <td style="padding:12px;border-top:1px solid rgba(255,255,255,.08)">{{ item.get_status_display|default:item.status }}</td>
+          <td style="padding:12px;border-top:1px solid rgba(255,255,255,.08)">{{ item.id }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" style="padding:18px;text-align:center;border-top:1px solid rgba(255,255,255,.08)">لا توجد عمليات تسليم</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

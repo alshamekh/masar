@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}VELO{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#060b25;
+      --bg2:#180b47;
+      --sidebar1:#0a1234;
+      --sidebar2:#0b0f5e;
+      --panel:#0d1438;
+      --panel2:#121b46;
+      --line:rgba(255,255,255,.08);
+      --text:#ffffff;
+      --muted:#a8b4d6;
+      --blue:#36c2ff;
+      --pink:#ff2fb3;
+      --yellow:#ffbf1f;
+      --green:#20d4a5;
+      --danger:#ff6b6b;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{
+      font-family:'Tajawal',sans-serif;
+      color:var(--text);
+      min-height:100vh;
+      overflow-x:hidden;
+      background:
+        radial-gradient(circle at top left, rgba(54,194,255,.16), transparent 22%),
+        radial-gradient(circle at bottom right, rgba(255,47,179,.14), transparent 18%),
+        linear-gradient(135deg,var(--bg1),var(--bg2));
+    }
+    .app{display:flex;min-height:100vh}
+    .sidebar{
+      width:280px;position:fixed;top:0;right:0;bottom:0;z-index:2000;
+      padding:22px 16px;border-left:1px solid var(--line);
+      background:linear-gradient(180deg,var(--sidebar1),var(--sidebar2));
+      transition:right .28s ease;
+      overflow-y:auto;
+    }
+    .logo{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      margin-bottom:26px;font-size:2rem;font-weight:800;
+    }
+    .logo-badge{
+      display:flex;align-items:center;gap:12px;
+    }
+    .brand-logo{
+      display:block;
+      width:160px;
+      height:46px;
+      max-width:100%;
+      flex:0 0 auto;
+      filter:drop-shadow(0 0 12px rgba(52,216,255,.18)) brightness(1.08);
+    }
+    .close-btn,.menu-toggle,.top-icon,.btn{
+      width:42px;height:42px;border:none;border-radius:14px;
+      background:rgba(255,255,255,.06);color:#fff;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;font-size:18px;
+      text-decoration:none;
+    }
+    .btn-wide{
+      width:auto;height:auto;padding:12px 16px;font-weight:800;
+      background:linear-gradient(90deg,var(--blue),#4f7cff);
+    }
+    .btn-pink{background:linear-gradient(90deg,var(--pink),#c919ff)}
+    .menu{display:flex;flex-direction:column;gap:8px}
+    .menu a{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:14px 14px;border-radius:16px;color:#d8e2ff;text-decoration:none;
+      transition:.2s ease;font-weight:700;border:1px solid transparent;
+    }
+    .menu a:hover,.menu a.active{
+      background:rgba(255,255,255,.06);
+      border-color:rgba(255,255,255,.05);
+      color:#fff;
+    }
+    .menu-main{display:flex;align-items:center;gap:12px}
+    .main{margin-right:280px;width:100%;min-width:0}
+    .topbar{
+      position:sticky;top:0;z-index:1500;display:flex;align-items:center;justify-content:space-between;
+      gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);
+      background:linear-gradient(90deg,#09102d,#10194a 55%,#251055);backdrop-filter:blur(10px);
+    }
+    .topbar-right,.topbar-left{display:flex;align-items:center;gap:10px}
+    .search-wrap{position:relative;width:620px;max-width:54vw}
+    .search{
+      width:100%;height:48px;padding:0 16px 0 46px;border:none;outline:none;border-radius:999px;
+      background:rgba(255,255,255,.05);color:#fff;border:1px solid rgba(97,114,180,.25);
+    }
+    .search::placeholder{color:#9aa7c7}
+    .search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#9aa7c7}
+    .profile-box{position:relative}
+    .profile-click{display:flex;align-items:center;gap:10px;cursor:pointer}
+    .profile{display:flex;align-items:center;gap:10px;font-weight:700}
+    .avatar{
+      width:40px;height:40px;border-radius:50%;
+      background:linear-gradient(135deg,var(--blue),var(--pink));
+      display:flex;align-items:center;justify-content:center;font-weight:800;
+      box-shadow:0 8px 16px rgba(255,47,179,.2);
+    }
+    .profile-menu{
+      display:none;position:absolute;top:52px;left:0;min-width:190px;
+      background:linear-gradient(180deg,#0d1438,#121b46);
+      border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:8px;
+      box-shadow:0 12px 28px rgba(0,0,0,.3);z-index:3000;
+    }
+    .profile-menu.show{display:block}
+    .profile-menu a{
+      display:block;padding:12px 14px;border-radius:12px;color:#fff;text-decoration:none;
+    }
+    .profile-menu a:hover{background:rgba(255,255,255,.06)}
+    .search-results{
+      display:none;position:absolute;top:54px;right:0;width:100%;
+      background:linear-gradient(180deg,#0d1438,#121b46);
+      border:1px solid rgba(255,255,255,.08);border-radius:16px;
+      box-shadow:0 12px 28px rgba(0,0,0,.3);overflow:hidden;z-index:3000;
+    }
+    .search-results.show{display:block}
+    .search-item{
+      display:block;padding:12px 14px;color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .search-item:hover{background:rgba(255,255,255,.06)}
+    .search-sub{display:block;color:#9fb0d8;font-size:.9rem;margin-top:4px}
+    .content{padding:24px}
+    .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+    .page-title{margin:0 0 6px;font-size:2rem;font-weight:800}
+    .page-sub{margin:0;color:var(--muted)}
+    .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}
+    .card{
+      background:linear-gradient(180deg,var(--panel),var(--panel2));
+      border:1px solid var(--line);border-radius:24px;padding:22px;
+      box-shadow:0 12px 28px rgba(0,0,0,.25);
+    }
+    .hero-card{
+      grid-column:span 2;
+      background:
+        radial-gradient(circle at top right, rgba(54,194,255,.18), transparent 24%),
+        radial-gradient(circle at bottom left, rgba(255,47,179,.12), transparent 26%),
+        linear-gradient(135deg,#0b1438,#11215d);
+    }
+    .stat-num{font-size:2.3rem;font-weight:800;margin:10px 0 6px}
+    .muted{color:var(--muted)}
+    .mini-badge{
+      display:inline-block;padding:6px 10px;border-radius:999px;font-size:.85rem;font-weight:700;
+      background:rgba(95,208,181,.14);color:#71f1cb;margin-bottom:10px;
+    }
+    .progress{height:8px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:14px}
+    .progress span{display:block;height:100%;border-radius:999px}
+    .blue{background:linear-gradient(90deg,#17b7ff,#3b82f6)}
+    .pink{background:linear-gradient(90deg,#ff2fb3,#c919ff)}
+    .yellow{background:linear-gradient(90deg,#f59e0b,#ffcc33)}
+    .green{background:linear-gradient(90deg,#1dd3a7,#46f2b6)}
+    .grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+    .table-wrap{overflow:auto}
+    table{width:100%;min-width:700px;border-collapse:collapse}
+    th,td{padding:14px 12px;border-bottom:1px solid var(--line);text-align:right}
+    th{color:#d9e4ff}
+    tr:hover td{background:rgba(255,255,255,.02)}
+    .badge{
+      display:inline-block;padding:6px 10px;border-radius:999px;font-size:.82rem;font-weight:700;
+      background:rgba(255,255,255,.07);color:#fff;
+    }
+    form p{margin:0 0 14px}
+    label{display:block;margin-bottom:8px;font-weight:700}
+    input,select,textarea{
+      width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(97,114,180,.25);
+      background:rgba(255,255,255,.05);color:#fff;outline:none;
+    }
+    textarea{min-height:120px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .alert{
+      padding:14px 16px;border-radius:14px;margin-bottom:16px;font-weight:700;
+      background:rgba(29,211,167,.12);border:1px solid rgba(29,211,167,.25);color:#87ffd7;
+    }
+    .sidebar-overlay{display:none}
+    @media (max-width: 1200px){
+      .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .hero-card{grid-column:span 2}
+      .grid-2{grid-template-columns:1fr}
+    }
+    @media (max-width: 900px){
+      .sidebar{right:-300px;width:280px}
+      .sidebar.open{right:0}
+      .sidebar-overlay.show{
+        display:block;position:fixed;inset:0;background:rgba(0,0,0,.46);z-index:1800;
+      }
+      .main{margin-right:0}
+      .search-wrap{width:100%;max-width:none}
+      .topbar{padding:12px 14px}
+      .topbar-right{flex:1}
+      .profile .name{display:none}
+      .content{padding:16px}
+      .cards{grid-template-columns:1fr}
+      .hero-card{grid-column:span 1}
+      .page-head{align-items:flex-start}
+      .brand-logo{width:130px;height:38px}
+    }
+    @media (min-width: 901px){
+      .menu-toggle,.close-btn{display:none}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-badge">
+        <svg class="brand-logo" viewBox="0 0 220 64" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g" x1="20" y1="10" x2="80" y2="54">
+              <stop stop-color="#2F7BFF"/>
+              <stop offset="1" stop-color="#34D8FF"/>
+            </linearGradient>
+          </defs>
+          <path d="M24 10 L74 18 L44 54 Z" fill="url(#g)"/>
+          <path d="M50 22 L74 18 L44 54 Z" fill="#0E1E5B" opacity="0.55"/>
+          <text x="92" y="42" fill="#fff" font-size="30" font-weight="700">VELO</text>
+        </svg>
+      </div>
+      <button class="close-btn" id="closeSidebar">✕</button>
+    </div>
+
+    <div class="menu">
+      <a href="/dashboard/" class="{% if request.path == '/dashboard/' or request.path == '/' %}active{% endif %}"><div class="menu-main">🏠 <span>الرئيسية</span></div></a>
+      <a href="/cars/" class="{% if request.path == '/cars/' %}active{% endif %}"><div class="menu-main">🚗 <span>السيارات</span></div></a>
+      <a href="/invoices/" class="{% if request.path == '/invoices/' %}active{% endif %}"><div class="menu-main">🧾 <span>الفواتير</span></div></a>
+      <a href="/delivery/" class="{% if request.path == '/delivery/' %}active{% endif %}"><div class="menu-main">📦 <span>التسليم</span></div></a>
+      <a href="/branches/" class="{% if request.path == '/branches/' %}active{% endif %}"><div class="menu-main">🏢 <span>الفروع</span></div></a>
+      <a href="/users/" class="{% if request.path == '/users/' %}active{% endif %}"><div class="menu-main">👥 <span>المستخدمون</span></div></a>
+      <a href="/users/add/"><div class="menu-main">➕ <span>إضافة مستخدم</span></div></a>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-right">
+        <button class="menu-toggle" id="openSidebar">☰</button>
+        <div class="search-wrap">
+          <span class="search-icon">🔎</span>
+          <input class="search" id="smartSearch" placeholder="بحث ذكي">
+          <div class="search-results" id="searchResults"></div>
+        </div>
+      </div>
+
+      <div class="topbar-left">
+        <a href="/language/" class="top-icon" title="اللغة">🌐</a>
+        <a href="/apps/" class="top-icon" title="التطبيقات">▦</a>
+        <a href="/notifications/" class="top-icon" title="الإشعارات">🔔</a>
+
+        <div class="profile-box">
+          <div class="profile-click" id="profileToggle">
+            <span class="name">{% if user.is_authenticated %}{{ user.username }}{% else %}Guest{% endif %}</span>
+            <div class="avatar">{% if user.is_authenticated %}{{ user.username|slice:":1"|upper }}{% else %}G{% endif %}</div>
+          </div>
+          <div class="profile-menu" id="profileMenu">
+            <a href="/profile/">الملف الشخصي</a>
+            <a href="/users/">المستخدمون</a>
+            <a href="/logout/">تسجيل الخروج</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+
+<script>
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('sidebarOverlay');
+const openBtn = document.getElementById('openSidebar');
+const closeBtn = document.getElementById('closeSidebar');
+
+function openSidebar(){
+  sidebar.classList.add('open');
+  overlay.classList.add('show');
+}
+function closeSidebar(){
+  sidebar.classList.remove('open');
+  overlay.classList.remove('show');
+}
+if (openBtn) openBtn.addEventListener('click', openSidebar);
+if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+if (overlay) overlay.addEventListener('click', closeSidebar);
+
+const profileToggle = document.getElementById('profileToggle');
+const profileMenu = document.getElementById('profileMenu');
+if (profileToggle && profileMenu){
+  profileToggle.addEventListener('click', function(e){
+    e.stopPropagation();
+    profileMenu.classList.toggle('show');
+  });
+  document.addEventListener('click', function(){
+    profileMenu.classList.remove('show');
+  });
+}
+
+const smartSearch = document.getElementById('smartSearch');
+const searchResults = document.getElementById('searchResults');
+let timer = null;
+
+if (smartSearch && searchResults){
+  smartSearch.addEventListener('input', function(){
+    clearTimeout(timer);
+    const q = this.value.trim();
+    if (!q){
+      searchResults.innerHTML = '';
+      searchResults.classList.remove('show');
+      return;
+    }
+    timer = setTimeout(async () => {
+      try{
+        const res = await fetch('/smart-search/?q=' + encodeURIComponent(q));
+        const data = await res.json();
+        if (!data.results || !data.results.length){
+          searchResults.innerHTML = '<div class="search-item">لا توجد نتائج</div>';
+          searchResults.classList.add('show');
+          return;
+        }
+        searchResults.innerHTML = data.results.map(item => `
+          <a class="search-item" href="${item.url}">
+            ${item.title}
+            <span class="search-sub">${item.subtitle}</span>
+          </a>
+        `).join('');
+        searchResults.classList.add('show');
+      }catch(e){
+        searchResults.innerHTML = '<div class="search-item">تعذر تنفيذ البحث</div>';
+        searchResults.classList.add('show');
+      }
+    }, 250);
+  });
+
+  document.addEventListener('click', function(e){
+    if (!searchResults.contains(e.target) && e.target !== smartSearch){
+      searchResults.classList.remove('show');
+    }
+  });
+}
+</script>
+</body>
+</html>

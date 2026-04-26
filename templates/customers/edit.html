@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block content %}
+
+<h2>تعديل عميل</h2>
+
+<form method="post">
+{% csrf_token %}
+<input type="text" name="name" value="{{ c.name }}" required>
+<input type="text" name="phone" value="{{ c.phone }}">
+<button type="submit">حفظ</button>
+</form>
+
+<a href="/customers/">رجوع</a>
+
+{% endblock %}

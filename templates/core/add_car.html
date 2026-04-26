@@ -1,0 +1,249 @@
+
+<style>
+.actions{display:flex;justify-content:space-between;margin-top:20px;direction:ltr}
+.actions .left,.actions .right{display:flex;gap:10px}
+.btn{padding:10px 18px;border-radius:10px;color:#fff;text-decoration:none;font-weight:bold}
+.save{background:#38bdf8}
+.back{background:#38bdf8}
+.delete{background:#dc2626}
+
+<style>
+
+
+
+</style>
+
+
+</style>
+
+<style>
+.edit-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.edit-save{display:inline-flex;align-items:center;justify-content:center;min-width:150px;height:48px;padding:0 18px;border:none;border-radius:14px;background:linear-gradient(135deg,#67e8f9,#60a5fa);color:#08111f;font-weight:900;cursor:pointer}
+.edit-back{display:inline-flex;align-items:center;justify-content:center;min-width:120px;height:48px;padding:0 18px;border-radius:14px;background:#dc2626;color:#fff;text-decoration:none;font-weight:900}
+.edit-delete{display:inline-flex;align-items:center;justify-content:center;min-width:120px;height:48px;padding:0 18px;border-radius:14px;background:#7f1d1d;color:#fff;text-decoration:none;font-weight:900}
+
+<style>
+
+@media (max-width:700px){}
+
+
+<style>
+
+.car-form-actions .left,
+
+
+
+
+
+<style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.car-form-actions{
+  direction:ltr;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  gap:12px;
+  margin-top:20px;
+  padding-top:14px;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.car-form-actions .left{
+  display:flex;
+  justify-content:flex-start;
+  align-items:center;
+  gap:12px;
+}
+.car-form-actions .right{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+}
+.car-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:120px;
+  height:52px;
+  padding:0 18px;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:900;
+  border:none;
+  cursor:pointer;
+  white-space:nowrap;
+  box-sizing:border-box;
+}
+.car-btn-save{background:#38bdf8;color:#fff}
+.car-btn-back{background:#38bdf8;color:#fff}
+.car-btn-delete{background:#dc2626;color:#fff}
+
+
+<style>
+#car-action-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-top:20px;
+  padding-top:14px;
+  border-top:1px solid rgba(255,255,255,.08);
+  direction:ltr;
+}
+#car-action-bar .left,#car-action-bar .right{
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+#car-action-bar .btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:110px;
+  height:48px;
+  padding:0 18px;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:900;
+  border:none;
+  cursor:pointer;
+  white-space:nowrap;
+}
+#car-action-bar .save{background:#38bdf8;color:#fff}
+#car-action-bar .back{background:#38bdf8;color:#fff}
+#car-action-bar .delete{background:#dc2626;color:#fff}
+</style>
+
+</style>
+
+</style>
+
+</style>
+
+</style>
+{% extends 'core/base.html' %}
+{% block title %}إضافة سيارة{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">إضافة سيارة</h1>
+    <p class="page-sub">إضافة سيارة جديدة من داخل اللوحة</p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    
+
+
+
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);direction:rtl">
+
+  <div style="display:flex;gap:14px">
+    <button type="submit" style="background:#38bdf8;color:#fff;border:none;width:130px;height:52px;border-radius:12px;font-weight:900;font-size:18px;cursor:pointer">حفظ</button>
+  </div>
+
+  <div style="display:flex;gap:14px">
+    <a href="/cars/" style="background:#38bdf8;color:#fff;text-decoration:none;width:130px;height:52px;border-radius:12px;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center">رجوع</a>
+  </div>
+
+  <div style="display:flex;gap:14px">
+    {% if edit_mode and car_id %}
+    <a href="/cars/{{ car_id }}/delete/" style="background:#dc2626;color:#fff;text-decoration:none;width:130px;height:52px;border-radius:12px;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center">حذف</a>
+    {% endif %}
+  </div>
+
+</div>
+
+
+
+<div style="position:relative;width:340px;margin-top:15px">
+
+  <!-- صورة اللوحة -->
+  
+
+  <!-- الحروف العربية (يمين فوق) -->
+  <input name="plate_ar_letters" maxlength="3"
+    style="position:absolute;top:18px;right:40px;width:90px;
+    background:transparent;border:none;text-align:center;
+    font-size:26px;font-weight:900;color:#000" dir="rtl">
+
+  <!-- الحروف الإنجليزية (يمين تحت) -->
+  <input name="plate_en_letters" maxlength="3"
+    style="position:absolute;bottom:18px;right:40px;width:90px;
+    background:transparent;border:none;text-align:center;
+    font-size:18px;font-weight:900;color:#000">
+
+  <!-- الأرقام العربية (يسار فوق) -->
+  <input name="plate_ar_numbers" maxlength="4"
+    style="position:absolute;top:18px;left:40px;width:90px;
+    background:transparent;border:none;text-align:center;
+    font-size:26px;font-weight:900;color:#000" dir="rtl">
+
+  <!-- الأرقام الإنجليزية (يسار تحت) -->
+  <input name="plate_en_numbers" maxlength="4"
+    style="position:absolute;bottom:18px;left:40px;width:90px;
+    background:transparent;border:none;text-align:center;
+    font-size:18px;font-weight:900;color:#000">
+
+</div>
+
+
+<style>
+@font-face {
+  font-family: 'PlateFont';
+  src: url('/static/plate.ttf');
+}
+
+
+
+.plate-box img{
+  width:100%;
+}
+
+
+
+/* عربي حروف */
+
+
+/* انجليزي حروف */
+
+
+/* عربي أرقام */
+
+
+/* انجليزي أرقام */
+
+</style>
+
+
+
+</form>
+
+
+</div>
+{% endblock %}
+
+
+
+
+
+

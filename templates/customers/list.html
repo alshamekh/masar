@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+{% block content %}
+
+<h2>العملاء</h2>
+<a href="/customers/add/">+ إضافة عميل</a>
+
+<table>
+<tr>
+<th>الاسم</th>
+<th>الجوال</th>
+<th>إجراءات</th>
+</tr>
+
+{% for c in customers %}
+<tr>
+<td>{{ c.name }}</td>
+<td>{{ c.phone }}</td>
+<td>
+<a href="/customers/edit/{{ c.id }}/">تعديل</a>
+<a href="/customers/delete/{{ c.id }}/">حذف</a>
+</td>
+</tr>
+{% endfor %}
+
+</table>
+
+{% endblock %}

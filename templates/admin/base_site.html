@@ -1,0 +1,110 @@
+{% extends "admin/base.html" %}
+{% load static siteconfig_tags %}
+
+{% block extrastyle %}
+{{ block.super }}
+{% site_setting as s %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family={{ s.font_family|cut:' ' }}:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+html, body { direction: rtl; font-family: '{{ s.font_family }}', sans-serif !important; }
+
+.smart-search-wrap{
+    position: relative;
+    width: 420px;
+    max-width: 100%;
+    margin-inline-start: 20px;
+}
+#admin-smart-search{
+    width: 100%;
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid #374151;
+    padding: 0 14px;
+    background: #1f2937;
+    color: #fff;
+    outline: none;
+}
+#admin-smart-search::placeholder{
+    color: #cbd5e1;
+}
+#admin-smart-results{
+    display:none;
+    position:absolute;
+    top:48px;
+    inset-inline-start:0;
+    width:100%;
+    background:#111827;
+    border:1px solid #374151;
+    border-radius:14px;
+    box-shadow:0 20px 40px rgba(0,0,0,.28);
+    z-index:9999;
+    overflow:hidden;
+}
+.smart-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 14px;
+    text-decoration:none;
+    color:#fff !important;
+    border-bottom:1px solid rgba(255,255,255,.06);
+}
+.smart-item:hover,
+.smart-item.active{
+    background:#1f2937;
+}
+.smart-main{
+    min-width:0;
+}
+.smart-title{
+    font-weight:800;
+    color:#fff;
+}
+.smart-sub{
+    font-size:.88rem;
+    color:#cbd5e1;
+    margin-top:3px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+.smart-badge{
+    background:#facc15;
+    color:#000;
+    font-size:.75rem;
+    font-weight:800;
+    padding:5px 9px;
+    border-radius:999px;
+    white-space:nowrap;
+}
+.smart-empty{
+    padding:14px;
+    color:#fff;
+}
+#branding{
+    display:flex;
+    align-items:center;
+    gap:16px;
+}
+@media (max-width: 900px){
+    .smart-search-wrap{ width: 260px; }
+}
+</style>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<script src="{% static 'admin/js/admin-smart-search.js' %}"></script>
+{% endblock %}
+
+{% block branding %}
+{% site_setting as s %}
+<h1 id="site-name">🚗 {{ s.site_name }}</h1>
+<div class="smart-search-wrap">
+    <input id="admin-smart-search" type="text" placeholder="ابحث في السيارات، الفواتير، التسليم، الفروع، المستخدمين...">
+    <div id="admin-smart-results"></div>
+</div>
+{% endblock %}

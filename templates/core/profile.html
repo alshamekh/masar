@@ -1,0 +1,19 @@
+{% extends 'core/base.html' %}
+{% block title %}الملف الشخصي{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">الملف الشخصي</h1>
+    <p class="page-sub">بيانات المستخدم الحالي</p>
+  </div>
+</div>
+<div class="card">
+  <p><strong>اسم المستخدم:</strong> {{ request.user.username }}</p>
+  <p><strong>البريد:</strong> {{ request.user.email }}</p>
+  <p><strong>نشط:</strong> {{ request.user.is_active }}</p>
+  <p><strong>موظف:</strong> {{ request.user.is_staff }}</p>
+  <div class="actions">
+    <a href="/logout/" class="btn btn-wide btn-pink">تسجيل الخروج</a>
+  </div>
+</div>
+{% endblock %}

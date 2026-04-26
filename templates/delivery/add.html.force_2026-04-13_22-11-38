@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="delivery-page-wrap">
+  <div class="delivery-card">
+    <div class="delivery-head">
+      <h1>إضافة تسليم</h1>
+      <p>إدارة التسليم من داخل اللوحة</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="delivery-form">
+      {% csrf_token %}
+
+      <div class="field">
+        <label for="{{ form.car.id_for_label }}">السيارة</label>
+        {{ form.car }}
+        {% if form.car.errors %}<div class="error">{{ form.car.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.delivered_to.id_for_label }}">اسم المستلم</label>
+        {{ form.delivered_to }}
+        {% if form.delivered_to.errors %}<div class="error">{{ form.delivered_to.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.status.id_for_label }}">الحالة</label>
+        {{ form.status }}
+        {% if form.status.errors %}<div class="error">{{ form.status.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <div class="field" id="reason-box" style="display:none;">
+        <label for="{{ form.exception_reason.id_for_label }}">سبب الرفض</label>
+        {{ form.exception_reason }}
+        {% if form.exception_reason.errors %}<div class="error">{{ form.exception_reason.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <div class="actions">
+        <a href="{% url 'delivery_list' %}" class="btn btn-back">رجوع</a>
+        <button type="submit" class="btn btn-save">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.delivery-page-wrap{
+  max-width: 880px;
+  margin: 28px auto;
+  padding: 0 18px 28px;
+}
+.delivery-card{
+  background: linear-gradient(180deg, rgba(19,43,115,.92) 0%, rgba(10,28,82,.96) 100%);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 26px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  padding: 28px;
+}
+.delivery-head{
+  margin-bottom: 22px;
+  text-align: right;
+}
+.delivery-head h1{
+  margin: 0;
+  font-size: 42px;
+  line-height: 1.1;
+  color: #fff;
+  font-weight: 900;
+}
+.delivery-head p{
+  margin: 8px 0 0;
+  color: rgba(255,255,255,.78);
+  font-size: 18px;
+  font-weight: 600;
+}
+.delivery-form{
+  display: grid;
+  gap: 18px;
+}
+.field label{
+  display: block;
+  margin-bottom: 8px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+}
+.delivery-form input,
+.delivery-form select,
+.delivery-form textarea{
+  width: 100%;
+  background: rgba(255,255,255,.06);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 18px;
+  padding: 14px 16px;
+  font-size: 17px;
+  outline: none;
+  box-sizing: border-box;
+}
+.delivery-form textarea{
+  min-height: 130px;
+  resize: vertical;
+}
+.delivery-form input:focus,
+.delivery-form select:focus,
+.delivery-form textarea:focus{
+  border-color: rgba(96,214,255,.95);
+  box-shadow: 0 0 0 4px rgba(96,214,255,.12);
+}
+.delivery-form option{
+  color: #111;
+}
+.error{
+  margin-top: 6px;
+  color: #ffb3b3;
+  font-size: 14px;
+  font-weight: 700;
+}
+.actions{
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+.btn{
+  border: none;
+  text-decoration: none;
+  padding: 12px 24px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .15s ease, opacity .15s ease;
+}
+.btn:hover{
+  transform: translateY(-1px);
+  opacity: .95;
+}
+.btn-save{
+  background: linear-gradient(135deg,#6be3ff,#45b8ff);
+  color: #fff;
+}
+.btn-back{
+  background: linear-gradient(135deg,#f062d8,#b86bff);
+  color: #fff;
+}
+@media (max-width: 640px){
+  .delivery-page-wrap{
+    padding: 0 12px 20px;
+    margin-top: 16px;
+  }
+  .delivery-card{
+    padding: 18px;
+    border-radius: 20px;
+  }
+  .delivery-head h1{
+    font-size: 32px;
+  }
+  .delivery-head p{
+    font-size: 15px;
+  }
+  .field label{
+    font-size: 16px;
+  }
+  .delivery-form input,
+  .delivery-form select,
+  .delivery-form textarea{
+    font-size: 16px;
+    padding: 12px 14px;
+  }
+  .actions{
+    flex-direction: column;
+  }
+  .btn{
+    width: 100%;
+    text-align: center;
+  }
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  const status = document.querySelector('[name="status"]');
+  const box = document.getElementById("reason-box");
+  function toggleReason(){
+    if(!status || !box) return;
+    box.style.display = status.value === "rejected" ? "block" : "none";
+  }
+  if(status){
+    status.addEventListener("change", toggleReason);
+    toggleReason();
+  }
+});
+</script>
+{% endblock %}

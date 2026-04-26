@@ -1,0 +1,21 @@
+/* توازي الأرقام والحروف */
+.plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.plate .line {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* كل حرف/رقم يكون بنفس العرض */
+.plate .char {
+  display: inline-block;
+  width: 22px;
+  text-align: center;
+  font-weight: 900;
+}

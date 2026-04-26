@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- DELIVERY_THEME_V3 -->
+<div style="max-width:900px;margin:30px auto;padding:0 18px 28px;">
+  <div style="background:linear-gradient(180deg,rgba(19,43,115,.96) 0%,rgba(10,28,82,.98) 100%);border:1px solid rgba(255,255,255,.08);border-radius:26px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:28px;">
+    <div style="margin-bottom:22px;text-align:right;">
+      <h1 style="margin:0;font-size:42px;line-height:1.1;color:#fff;font-weight:900;">إضافة تسليم</h1>
+      <p style="margin:8px 0 0;color:rgba(255,255,255,.78);font-size:18px;font-weight:600;">إدارة التسليم من داخل اللوحة</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" style="display:grid;gap:18px;">
+      {% csrf_token %}
+
+      <div>
+        <label for="{{ form.car.id_for_label }}" style="display:block;margin-bottom:8px;color:#fff;font-size:18px;font-weight:800;">السيارة</label>
+        {{ form.car }}
+      </div>
+
+      <div>
+        <label for="{{ form.delivered_to.id_for_label }}" style="display:block;margin-bottom:8px;color:#fff;font-size:18px;font-weight:800;">اسم المستلم</label>
+        {{ form.delivered_to }}
+      </div>
+
+      <div>
+        <label for="{{ form.status.id_for_label }}" style="display:block;margin-bottom:8px;color:#fff;font-size:18px;font-weight:800;">الحالة</label>
+        {{ form.status }}
+      </div>
+
+      <div id="reason-box" style="display:none;">
+        <label for="{{ form.exception_reason.id_for_label }}" style="display:block;margin-bottom:8px;color:#fff;font-size:18px;font-weight:800;">سبب الرفض</label>
+        {{ form.exception_reason }}
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:8px;">
+        <a href="{% url 'delivery_list' %}" style="text-decoration:none;padding:12px 24px;border-radius:14px;font-size:16px;font-weight:800;background:linear-gradient(135deg,#f062d8,#b86bff);color:#fff;">رجوع</a>
+        <button type="submit" style="border:none;padding:12px 24px;border-radius:14px;font-size:16px;font-weight:800;background:linear-gradient(135deg,#6be3ff,#45b8ff);color:#fff;cursor:pointer;">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+#content, .content, main, .main-content { background: transparent !important; }
+form input, form select, form textarea{
+  width:100%;
+  background:rgba(255,255,255,.06) !important;
+  color:#fff !important;
+  border:1px solid rgba(255,255,255,.12) !important;
+  border-radius:18px !important;
+  padding:14px 16px !important;
+  font-size:17px !important;
+  box-sizing:border-box !important;
+}
+form textarea{ min-height:130px; resize:vertical; }
+form input:focus, form select:focus, form textarea:focus{
+  border-color:rgba(96,214,255,.95) !important;
+  box-shadow:0 0 0 4px rgba(96,214,255,.12) !important;
+  outline:none !important;
+}
+form option{ color:#111; }
+@media (max-width:640px){
+  div[style*="max-width:900px"]{ padding:0 12px 20px !important; margin-top:16px !important; }
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  const status = document.querySelector('[name="status"]');
+  const box = document.getElementById("reason-box");
+  function toggleReason(){
+    if(!status || !box) return;
+    box.style.display = status.value === "rejected" ? "block" : "none";
+  }
+  if(status){
+    status.addEventListener("change", toggleReason);
+    toggleReason();
+  }
+});
+</script>
+{% endblock %}

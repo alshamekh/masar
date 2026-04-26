@@ -1,0 +1,54 @@
+from django import forms
+from .models import Delivery
+
+
+class DeliveryForm(forms.ModelForm):
+    class Meta:
+        model = Delivery
+        fields = "__all__"
+        labels = {
+            "car": "السيارة",
+            "delivered_to": "اسم المستلم",
+            "status": "الحالة",
+            "exception_reason": "سبب الرفض",
+        }
+        widgets = {
+            "car": forms.Select(attrs={"class": "input"}),
+            "delivered_to": forms.TextInput(attrs={"class": "input", "placeholder": "اكتب اسم المستلم"}),
+            "status": forms.Select(attrs={"class": "input"}),
+            "exception_reason": forms.Textarea(attrs={"class": "input", "rows": 4, "placeholder": "يظهر فقط عند الرفض"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if "delivered_to" in self.fields:
+            self.fields["delivered_to"].required = True
+
+        if "status" in self.fields:
+            current_choices = []
+            for value, label in self.fields["status"].choices:
+                if value in ("preparing", "ready", "delivered", "rejected"):
+                    current_choices.append((value, {
+                        "preparing": "🟡 جاري التجهيز",
+                        "ready": "🔵 جاهزة للتسليم",
+                        "delivered": "🟢 تم التسليم",
+                        "rejected": "❌ مرفوض",
+                    }[value]))
+                else:
+                    current_choices.append((value, label))
+            self.fields["status"].choices = current_choices
+
+    def clean(self):
+        cleaned = super().clean()
+        status = cleaned.get("status")
+        delivered_to = cleaned.get("delivered_to")
+        reason = cleaned.get("exception_reason")
+
+        if not delivered_to:
+            self.add_error("delivered_to", "اسم المستلم مطلوب")
+
+        if status == "rejected" and not reason:
+            self.add_error("exception_reason", "سبب الرفض مطلوب عند اختيار مرفوض")
+
+        return cleaned

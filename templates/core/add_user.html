@@ -1,0 +1,21 @@
+{% extends 'core/base.html' %}
+{% block title %}إضافة مستخدم{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">إضافة مستخدم</h1>
+    <p class="page-sub">إنشاء مستخدم جديد من داخل اللوحة</p>
+  </div>
+</div>
+
+<div class="card">
+  <form enctype="multipart/form-data" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="actions">
+      <button type="submit" class="btn btn-wide">حفظ المستخدم</button>
+      <a href="/users/" class="btn btn-wide btn-pink">رجوع</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

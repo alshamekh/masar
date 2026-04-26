@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+{% block title %}التسليم{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">التسليم</h1>
+    <p class="page-sub">إدارة التسليم من داخل اللوحة</p>
+  </div>
+  <a href="/delivery/add/" class="btn btn-wide">➕ إضافة تسليم</a>
+</div>
+
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>السيارة</th>
+        <th>المستلم</th>
+        <th>الحالة</th>
+        <th>التاريخ</th>
+        <th>إجراءات</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in deliveries %}
+      <tr>
+        <td>{{ item.car }}</td>
+        <td>{{ item.delivered_to }}</td>
+        <td>{{ item.status }}</td>
+        <td>{{ item.delivered_at }}</td>
+        <td>
+          <a href="/delivery/{{ item.id }}/edit/">تعديل</a> |
+          <a href="/delivery/{{ item.id }}/delete/">حذف</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">لا توجد عمليات تسليم</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+
+<script id="delivery-form-fix-js">
+document.addEventListener("DOMContentLoaded", function(){
+  var status = document.querySelector('[name="status"]');
+  var box = document.getElementById("reason-box");
+  function toggleReason(){
+    if(!status || !box) return;
+    box.style.display = status.value === "rejected" ? "block" : "none";
+  }
+  if(status){
+    status.addEventListener("change", toggleReason);
+    toggleReason();
+  }
+});
+</script>

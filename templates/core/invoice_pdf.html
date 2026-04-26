@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<style>
+@page { size:A4; margin:10mm; }
+body{font-family:Arial,sans-serif;direction:rtl;color:#0f172a;font-size:13px}
+.wrap{border:1px solid #dbe2ea;border-radius:18px;overflow:hidden}
+.head{padding:16px 18px;background:linear-gradient(180deg,#f8fbff,#f1f6ff);border-bottom:1px solid #e2e8f0}
+.head table{width:100%;border-collapse:collapse}.head td{vertical-align:middle}
+.r{width:18%;text-align:right}.c{width:64%;text-align:center}.l{width:18%;text-align:left}
+.r img{width:82px;height:82px;object-fit:contain}.c img{max-width:100%;height:72px;object-fit:contain}.l img{width:145px;height:58px;object-fit:contain}
+.sub{text-align:center;margin-top:6px;color:#64748b;font-size:12px;font-weight:700}
+.content{padding:16px}.grid{width:100%;border-collapse:separate;border-spacing:0 14px}
+.box{border:1px solid #e2e8f0;border-radius:14px;padding:14px}
+.title{font-size:18px;font-weight:900;color:#0f172a;margin-bottom:10px}
+.info{width:100%;border-collapse:collapse}.info td{padding:8px 6px;border-bottom:1px solid #edf2f7}.info tr:last-child td{border-bottom:none}
+.label{width:30%;color:#475569;font-weight:800}.value{font-weight:900;color:#111827}
+.sum{width:100%;border-collapse:separate;border-spacing:0 10px}.sum td{padding:11px 12px;border-radius:12px}
+.sum-l{width:42%;background:#f8fafc;color:#334155;font-weight:800}.sum-v{background:#ffffff;font-weight:900}
+.total{margin-top:8px;padding:14px 16px;border-radius:14px;background:#ecfdf5;border:1px solid #bbf7d0;color:#166534;font-size:19px;font-weight:900}
+.qr{text-align:center;margin-top:14px}.qr img{width:130px;background:#fff;padding:8px;border:1px solid #ddd;border-radius:10px}
+.note{margin-top:10px;color:#64748b;font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <table>
+      <tr>
+        <td class="r"><img src="{{ company_round }}" alt="Company"></td>
+        <td class="c"><img src="{{ company_banner }}" alt="Banner"></td>
+        <td class="l"><img src="{{ ford_logo }}" alt="Ford"></td>
+      </tr>
+    </table>
+    <div class="sub">فاتورة ضريبية - نسخة مودرن للطباعة</div>
+  </div>
+
+  <div class="content">
+    <table class="grid">
+      <tr>
+        <td style="width:66%;vertical-align:top;padding-left:8px">
+          <div class="box">
+            <div class="title">بيانات الفاتورة</div>
+            <table class="info">
+              <tr><td class="label">رقم الفاتورة</td><td class="value">{{ invoice_data.number }}</td></tr>
+              <tr><td class="label">اسم العميل</td><td class="value">{{ invoice_data.buyer }}</td></tr>
+              <tr><td class="label">رقم الجوال</td><td class="value">{{ invoice_data.phone }}</td></tr>
+              <tr><td class="label">السيارة</td><td class="value">{{ invoice_data.car }}</td></tr>
+              <tr><td class="label">الفرع</td><td class="value">{{ invoice_data.branch }}</td></tr>
+              <tr><td class="label">طريقة الدفع</td><td class="value">{{ invoice_data.payment_type }}</td></tr>
+              <tr><td class="label">الحالة</td><td class="value">{{ invoice_data.status }}</td></tr>
+              <tr><td class="label">تاريخ الفاتورة</td><td class="value">{{ invoice_data.created }}</td></tr>
+            </table>
+          </div>
+        </td>
+        <td style="width:34%;vertical-align:top;padding-right:8px">
+          <div class="box">
+            <div class="title">الملخص المالي</div>
+            <table class="sum">
+              <tr><td class="sum-l">الإجمالي</td><td class="sum-v">{{ invoice_data.total }}</td></tr>
+              <tr><td class="sum-l">الضريبة</td><td class="sum-v">{{ invoice_data.tax }}</td></tr>
+            </table>
+            <div class="total">الإجمالي شامل الضريبة: {{ invoice_data.total }}</div>
+          </div>
+          <div class="box" style="margin-top:14px">
+            <div class="title" style="text-align:center">رمز QR</div>
+            <div class="qr"><img src="{{ qr_img }}" alt="QR"></div>
+          </div>
+        </td>
+      </tr>
+    </table>
+    <div class="note">هذه الفاتورة مولدة إلكترونيًا من النظام.</div>
+  </div>
+</div>
+</body>
+</html>

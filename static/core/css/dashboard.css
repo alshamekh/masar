@@ -1,0 +1,527 @@
+:root{
+  --bg:#071129;
+  --bg2:#120a3d;
+  --panel:#0d1636;
+  --panel2:#121d45;
+  --line:rgba(255,255,255,.08);
+  --text:#ffffff;
+  --muted:#9aa7c7;
+  --accent1:#3b82f6;
+  --accent2:#d946ef;
+  --accent3:#fbbf24;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Tajawal',sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(59,130,246,.18), transparent 25%),
+    radial-gradient(circle at bottom right, rgba(217,70,239,.12), transparent 20%),
+    linear-gradient(135deg,var(--bg),var(--bg2));
+  color:var(--text);
+  min-height:100vh;
+}
+
+.app-wrapper{
+  display:flex;
+  min-height:100vh;
+}
+
+.sidebar{
+  width:270px;
+  background:linear-gradient(180deg,#0b1434,#0b1148);
+  border-inline-end:1px solid var(--line);
+  padding:22px 16px;
+  position:fixed;
+  top:0;
+  right:0;
+  bottom:0;
+  z-index:2000;
+  transition:.25s ease;
+}
+
+.sidebar-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:22px;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:1.7rem;
+  font-weight:800;
+}
+
+.brand-dot{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  box-shadow:0 0 18px rgba(217,70,239,.45);
+}
+
+.close-btn,.menu-toggle,.top-icon{
+  border:none;
+  background:rgba(255,255,255,.05);
+  color:#fff;
+  border-radius:14px;
+  width:42px;
+  height:42px;
+  cursor:pointer;
+}
+
+.sidebar-menu{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.menu-item{
+  text-decoration:none;
+  color:#dbe5ff;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 14px;
+  border-radius:16px;
+  transition:.2s ease;
+  font-weight:700;
+}
+
+.menu-item:hover,
+.menu-item.active{
+  background:rgba(255,255,255,.06);
+  color:#fff;
+}
+
+.menu-icon{
+  width:24px;
+  text-align:center;
+}
+
+.main-content{
+  flex:1;
+  margin-right:270px;
+  min-width:0;
+}
+
+.topbar{
+  height:78px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 20px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(4,10,30,.92),rgba(9,17,48,.88),rgba(29,11,69,.78));
+  position:sticky;
+  top:0;
+  z-index:1500;
+  backdrop-filter:blur(10px);
+}
+
+.topbar-right,.topbar-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.search-box{
+  position:relative;
+  width:480px;
+  max-width:50vw;
+}
+
+.search-box input{
+  width:100%;
+  height:48px;
+  border-radius:999px;
+  border:1px solid rgba(90,110,180,.32);
+  background:rgba(255,255,255,.04);
+  color:#fff;
+  outline:none;
+  padding:0 18px 0 46px;
+}
+
+.search-box input::placeholder{
+  color:#9aa7c7;
+}
+
+.search-icon{
+  position:absolute;
+  left:16px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#9aa7c7;
+}
+
+.profile-pill{
+  display:flex;
+  align-items:center;
+}
+
+.profile-avatar{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  font-weight:800;
+}
+
+.dashboard-body{
+  padding:24px;
+}
+
+.page-header h1{
+  margin:0 0 8px;
+  font-size:2rem;
+  font-weight:800;
+}
+
+.page-header p{
+  margin:0 0 20px;
+  color:var(--muted);
+}
+
+.stats-grid{
+  display:grid;
+  grid-template-columns:1.3fr 1fr 1fr 1fr;
+  gap:18px;
+  margin-bottom:18px;
+}
+
+.stat-card,
+.panel-card{
+  background:linear-gradient(180deg,var(--panel),var(--panel2));
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:22px;
+  box-shadow:0 10px 28px rgba(0,0,0,.22);
+}
+
+.gradient-card{
+  background:
+    radial-gradient(circle at top right, rgba(59,130,246,.26), transparent 28%),
+    radial-gradient(circle at bottom left, rgba(217,70,239,.18), transparent 30%),
+    linear-gradient(135deg,#0b1438,#12215a);
+}
+
+.stat-content{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+}
+
+.stat-label,
+.stat-card h3{
+  color:#cad5f2;
+  font-weight:700;
+}
+
+.stat-card h2{
+  font-size:2.4rem;
+  margin:10px 0 8px;
+  font-weight:800;
+}
+
+.stat-card p{
+  margin:0;
+  color:#9fb0d8;
+}
+
+.stat-emoji{
+  font-size:3rem;
+}
+
+.mini-badge{
+  display:inline-block;
+  background:rgba(95,208,181,.18);
+  color:#6af0c7;
+  padding:6px 10px;
+  border-radius:12px;
+  font-size:.9rem;
+  font-weight:700;
+}
+
+.progress-line{
+  height:8px;
+  border-radius:999px;
+  margin-top:18px;
+  background:#22325f;
+  position:relative;
+  overflow:hidden;
+}
+.progress-line:after{
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:72%;
+  border-radius:999px;
+}
+.progress-line.blue:after{background:linear-gradient(90deg,#1fb6ff,#3b82f6)}
+.progress-line.pink:after{background:linear-gradient(90deg,#ff2fb3,#d946ef)}
+.progress-line.yellow:after{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+
+.content-grid{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:18px;
+}
+
+.panel-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+}
+
+.panel-head h3{
+  margin:0;
+  font-size:1.15rem;
+  font-weight:800;
+}
+
+.panel-head span{
+  color:var(--muted);
+}
+
+.fake-chart{
+  display:flex;
+  align-items:flex-end;
+  gap:14px;
+  height:250px;
+  padding-top:22px;
+}
+
+.fake-chart .bar{
+  flex:1;
+  border-radius:18px 18px 8px 8px;
+  background:linear-gradient(180deg,#58d8ff,#2f7cff);
+  box-shadow:0 10px 20px rgba(47,124,255,.24);
+}
+
+.activity-list{
+  list-style:none;
+  padding:0;
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.activity-list li{
+  padding:14px 16px;
+  background:rgba(255,255,255,.04);
+  border-radius:16px;
+  color:#dfe8ff;
+}
+
+.sidebar-overlay{
+  display:none;
+}
+
+@media (max-width: 1200px){
+  .stats-grid{
+    grid-template-columns:1fr 1fr;
+  }
+  .content-grid{
+    grid-template-columns:1fr;
+  }
+}
+
+@media (max-width: 900px){
+  .sidebar{
+    right:-290px;
+  }
+  .sidebar.open{
+    right:0;
+  }
+  .sidebar-overlay.show{
+    display:block;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.42);
+    z-index:1600;
+  }
+  .main-content{
+    margin-right:0;
+  }
+  .menu-toggle{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .search-box{
+    width:100%;
+    max-width:unset;
+  }
+  .topbar{
+    gap:12px;
+    padding:0 14px;
+  }
+  .topbar-right{
+    flex:1;
+  }
+  .stats-grid{
+    grid-template-columns:1fr;
+  }
+  .dashboard-body{
+    padding:16px;
+  }
+}
+
+@media (min-width: 901px){
+  .menu-toggle,
+  .close-btn{
+    display:none;
+  }
+}
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div class="brand">
+          <div class="brand-dot"></div>
+          <span>VELO</span>
+        </div>
+        <button class="close-btn" id="closeSidebar">✕</button>
+      </div>
+
+      <nav class="sidebar-menu">
+        <a href="#" class="menu-item active"><span class="menu-icon">🏠</span><span>Dashboard</span></a>
+        <a href="#" class="menu-item"><span class="menu-icon">📈</span><span>Analysis</span></a>
+        <a href="#" class="menu-item"><span class="menu-icon">🛒</span><span>eCommerce</span></a>
+        <a href="#" class="menu-item"><span class="menu-icon">🧩</span><span>Widgets</span></a>
+        <a href="#" class="menu-item"><span class="menu-icon">📦</span><span>Apps</span></a>
+        <a href="#" class="menu-item"><span class="menu-icon">🪪</span><span>Cards</span></a>
+        <a href="#" class="menu-item"><span class="menu-icon">🎁</span><span>Components</span></a>
+        <a href="#" class="menu-item"><span class="menu-icon">📝</span><span>Forms</span></a>
+        <a href="#" class="menu-item"><span class="menu-icon">📋</span><span>Tables</span></a>
+      </nav>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button class="menu-toggle" id="openSidebar">☰</button>
+          <div class="search-box">
+            <span class="search-icon">🔎</span>
+            <input type="text" placeholder="Search">
+          </div>
+        </div>
+        <div class="topbar-left">
+          <button class="top-icon">🌐</button>
+          <button class="top-icon">▦</button>
+          <button class="top-icon">🔔</button>
+          <div class="profile-pill">
+            <span class="profile-avatar">A</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="dashboard-body">
+        <div class="page-header">
+          <h1>Dashboard</h1>
+          <p>Analysis</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card gradient-card">
+            <div class="stat-content">
+              <div>
+                <div class="stat-label">Welcome back</div>
+                <h2>Jhon Anderson!</h2>
+                <p>$65.4K Today's Sales</p>
+                <p>78.4% Growth Rate</p>
+              </div>
+              <div class="stat-emoji">👨‍💻</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <span class="mini-badge">Active</span>
+            <h3>42.5K</h3>
+            <p>78%</p>
+            <div class="progress-line yellow"></div>
+          </div>
+
+          <div class="stat-card">
+            <span class="mini-badge">Clicks</span>
+            <h3>82.7K</h3>
+            <p>12.5% from last month</p>
+            <div class="progress-line pink"></div>
+          </div>
+
+          <div class="stat-card">
+            <span class="mini-badge">Views</span>
+            <h3>68.4K</h3>
+            <p>35K users increased</p>
+            <div class="progress-line blue"></div>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Monthly Revenue</h3>
+              <span>30 days</span>
+            </div>
+            <div class="fake-chart">
+              <div class="bar" style="height:30%"></div>
+              <div class="bar" style="height:45%"></div>
+              <div class="bar" style="height:24%"></div>
+              <div class="bar" style="height:60%"></div>
+              <div class="bar" style="height:38%"></div>
+              <div class="bar" style="height:72%"></div>
+              <div class="bar" style="height:50%"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Latest Activity</h3>
+              <span>Now</span>
+            </div>
+            <ul class="activity-list">
+              <li>تمت إضافة سيارة جديدة</li>
+              <li>تم إنشاء فاتورة</li>
+              <li>تم تحديث حالة التسليم</li>
+              <li>تمت إضافة مستخدم جديد</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const openBtn = document.getElementById('openSidebar');
+    const closeBtn = document.getElementById('closeSidebar');
+
+    function openSidebar(){
+      sidebar.classList.add('open');
+      overlay.classList.add('show');
+    }
+    function closeSidebar(){
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+    }
+
+    if(openBtn) openBtn.addEventListener('click', openSidebar);
+    if(closeBtn) closeBtn.addEventListener('click', closeSidebar);
+    if(overlay) overlay.addEventListener('click', closeSidebar);
+  </script>
+</body>
+</html>

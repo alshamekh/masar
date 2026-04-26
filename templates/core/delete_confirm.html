@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+{% block title %}حذف{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-sub">تأكيد عملية الحذف</p>
+  </div>
+</div>
+<div class="card">
+  <p>هل أنت متأكد من حذف: <strong>{{ name }}</strong> ؟</p>
+  <form enctype="multipart/form-data" method="post">
+    {% csrf_token %}
+    <div class="actions">
+      <button type="submit" class="btn btn-wide btn-pink">تأكيد الحذف</button>
+      <a href="javascript:history.back()" class="btn btn-wide">رجوع</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

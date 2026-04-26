@@ -1,0 +1,17 @@
+{% extends 'core/base.html' %}
+{% block title %}الإشعارات{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">الإشعارات</h1>
+    <p class="page-sub">آخر التنبيهات داخل النظام</p>
+  </div>
+</div>
+<div class="card">
+  {% for item in items %}
+    <p>🔔 {{ item.title }}</p>
+  {% empty %}
+    <p>لا توجد إشعارات</p>
+  {% endfor %}
+</div>
+{% endblock %}

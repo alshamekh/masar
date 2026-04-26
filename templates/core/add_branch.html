@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+{% block title %}الفرع{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{% if edit_mode %}تعديل فرع{% else %}إضافة فرع{% endif %}</h1>
+    <p class="page-sub">إدارة الفروع من داخل اللوحة</p>
+  </div>
+</div>
+<div class="card">
+  <form enctype="multipart/form-data" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="actions">
+      <button type="submit" class="btn btn-wide">حفظ</button>
+      <a href="/branches/" class="btn btn-wide btn-pink">رجوع</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'core/base.html' %}
+{% block title %}الرئيسية{% endblock %}
+{% block content %}
+<h1 class="page-title">لوحة التحكم</h1>
+<p class="page-sub">بيانات حقيقية من المشروع</p>
+
+<div class="cards">
+  <div class="card hero-card">
+    <div class="muted">مرحباً بعودتك</div>
+    <div class="stat-num">{% if user.is_authenticated %}{{ user.username }}{% else %}مستخدم{% endif %}</div>
+    <div class="muted">إجمالي السيارات: {{ cars_count }}</div>
+    <div class="progress"><span class="green" style="width:72%"></span></div>
+    <div style="height:10px"></div>
+    <div class="muted">إجمالي الفواتير: {{ invoices_count }}</div>
+    <div class="progress"><span class="pink" style="width:58%"></span></div>
+  </div>
+
+  <div class="card">
+    <span class="mini-badge">السيارات</span>
+    <div class="stat-num">{{ cars_count }}</div>
+    <div class="muted">إجمالي السيارات</div>
+    <div class="progress"><span class="yellow" style="width:68%"></span></div>
+  </div>
+
+  <div class="card">
+    <span class="mini-badge">الفروع</span>
+    <div class="stat-num">{{ branches_count }}</div>
+    <div class="muted">الفروع المتاحة</div>
+    <div class="progress"><span class="green" style="width:48%"></span></div>
+  </div>
+
+  <div class="card">
+    <span class="mini-badge">الفواتير</span>
+    <div class="stat-num">{{ invoices_count }}</div>
+    <div class="muted">إجمالي الفواتير</div>
+    <div class="progress"><span class="blue" style="width:72%"></span></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>أحدث السيارات</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الصورة</th>
+            <th>الماركة</th>
+            <th>الموديل</th>
+            <th>السنة</th>
+            <th>VIN</th>
+            <th>السعر</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for car in latest_cars %}
+          <tr>
+            <td>
+              {% if car.image %}
+                <img src="{{ car.image.url }}" alt="{{ car.brand }}" style="width:64px;height:44px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.08)">
+              {% else %}
+                <span class="badge">بدون صورة</span>
+              {% endif %}
+            </td>
+            <td>{{ car.brand }}</td>
+            <td>{{ car.model }}</td>
+            <td>{{ car.year }}</td>
+            <td>{{ car.vin }}</td>
+            <td>{{ car.price }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5">لا توجد سيارات</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>أحدث الفواتير</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الرقم</th>
+            <th>المشتري</th>
+            <th>الإجمالي</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inv in latest_invoices %}
+          <tr>
+            <td>{{ inv.invoice_number }}</td>
+            <td>{{ inv.buyer_name }}</td>
+            <td>{{ inv.total_price }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3">لا توجد فواتير</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

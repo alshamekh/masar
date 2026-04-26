@@ -1,0 +1,67 @@
+from django.db import models
+from django.utils import timezone
+from django.db.models import Q
+from cars.models import Car
+
+class Invoice(models.Model):
+    PAYMENT_CHOICES = [
+        ('cash', 'كاش'),
+        ('installment', 'تقسيط'),
+        ('company', 'شركة'),
+    ]
+
+    STATUS_CHOICES = [
+        ('pending', 'معلقة'),
+        ('issued', 'صادرة'),
+        ('cancelled', 'ملغاة'),
+    ]
+
+    car = models.ForeignKey(Car, on_delete=models.CASCADE, related_name='invoices')
+    invoice_number = models.CharField(max_length=100, unique=True, blank=True)
+    buyer_name = models.CharField(max_length=255)
+    phone = models.CharField(max_length=50, blank=True, null=True)
+    total_price = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    payment_type = models.CharField(max_length=20, choices=PAYMENT_CHOICES, default='cash')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='issued')
+    invoice_date = models.DateField(default=timezone.localdate, verbose_name='تاريخ الفاتورة')
+    created_at = models.DateTimeField(auto_now_add=True)
+    def save(self, *args, **kwargs):
+        if not getattr(self, 'invoice_date', None):
+            self.invoice_date = timezone.localdate()
+
+        if not getattr(self, 'invoice_number', None):
+            branch_code = 'INV'
+
+            branch_obj = None
+            if hasattr(self, 'branch') and getattr(self, 'branch_id', None):
+                branch_obj = self.branch
+            elif hasattr(self, 'car') and getattr(self, 'car_id', None):
+                try:
+                    branch_obj = self.car.branch
+                except Exception:
+                    branch_obj = None
+
+            if branch_obj is not None:
+                raw_code = getattr(branch_obj, 'code', None) or getattr(branch_obj, 'name', None) or 'INV'
+                branch_code = ''.join(ch for ch in str(raw_code).upper() if ch.isalnum()) or 'INV'
+
+            prefix = f"{branch_code}-"
+
+            last_invoice = self.__class__.objects.filter(
+                invoice_number__startswith=prefix
+            ).order_by('-id').first()
+
+            next_seq = 1
+            if last_invoice and getattr(last_invoice, 'invoice_number', None):
+                try:
+                    next_seq = int(str(last_invoice.invoice_number).split('-')[-1]) + 1
+                except Exception:
+                    next_seq = self.__class__.objects.filter(invoice_number__startswith=prefix).count() + 1
+
+            self.invoice_number = f"{prefix}{next_seq}"
+
+        super().save(*args, **kwargs)
+
+
+    def __str__(self):
+        return f"{self.invoice_number} - {self.car}"

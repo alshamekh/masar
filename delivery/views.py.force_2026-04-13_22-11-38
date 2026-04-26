@@ -1,0 +1,37 @@
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from .models import Delivery
+from .forms import DeliveryForm
+
+def delivery_list(request):
+    items = Delivery.objects.select_related('car').order_by('-id')
+    return render(request, 'delivery/list.html', {'items': items})
+
+def delivery_add(request):
+    if request.method == 'POST':
+        form = DeliveryForm(request.POST, request.FILES)
+        if form.is_valid():
+            obj = form.save(commit=False)
+
+            if hasattr(obj, 'status') and obj.status == 'rejected' and not getattr(obj, 'exception_reason', ''):
+                form.add_error('exception_reason', 'سبب الرفض مطلوب')
+                return render(request, 'delivery/add.html', {'form': form})
+
+            if hasattr(obj, 'delivered_to') and not getattr(obj, 'delivered_to', ''):
+                form.add_error('delivered_to', 'اسم المستلم مطلوب')
+                return render(request, 'delivery/add.html', {'form': form})
+
+            obj.save()
+
+            # تحديث حالة السيارة تلقائيًا عند التسليم
+            if hasattr(obj, 'car') and obj.car and hasattr(obj.car, 'status'):
+                if getattr(obj, 'status', '') == 'delivered':
+                    obj.car.status = 'delivered'
+                    obj.car.save(update_fields=['status'])
+
+            messages.success(request, 'تم حفظ عملية التسليم بنجاح')
+            return redirect('delivery_list')
+    else:
+        form = DeliveryForm()
+
+    return render(request, 'delivery/add.html', {'form': form})
